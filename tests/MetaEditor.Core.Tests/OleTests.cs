@@ -48,6 +48,41 @@ public class OleTests
     }
 
     [Fact]
+    public void Updates_the_copies_Word_keeps_inside_doc_files()
+    {
+        using var dir = new TempDir();
+        var path = dir.Fixture("word97.doc");
+        var meta = MetadataService.Load(path);
+        Assert.Equal("DOC", meta.Format.Badge);
+        Assert.Equal("Fixture Editor", meta.GetValue(PropertyKeys.LastModifiedBy));
+
+        var created = new DateTimeOffset(new DateTime(2023, 4, 5, 6, 7, 0, DateTimeKind.Local));
+        Edit.Save(meta, Edit.Values(
+            (PropertyKeys.Title, "Новый заголовок документа Word"),
+            (PropertyKeys.LastModifiedBy, null),
+            (PropertyKeys.Created, created)));
+
+        using (var root = RootStorage.OpenRead(path))
+        {
+            var (wordCreated, strings) = WordBinary.ReadInfo(root);
+            Assert.Equal(created.LocalDateTime, wordCreated);
+            Assert.NotNull(strings);
+            Assert.Equal("Новый заголовок документа Word", strings[2]);
+            Assert.Equal(string.Empty, strings[7]);
+            Assert.Equal("Fixture Author", strings[6]);
+        }
+
+        // The removed name must not survive anywhere in the file.
+        var bytes = File.ReadAllBytes(path);
+        Assert.True(bytes.AsSpan().IndexOf(System.Text.Encoding.Unicode.GetBytes("Fixture Editor")) < 0);
+        Assert.True(bytes.AsSpan().IndexOf(System.Text.Encoding.ASCII.GetBytes("Fixture Editor")) < 0);
+
+        var reloaded = MetadataService.Load(path);
+        Assert.Equal("Новый заголовок документа Word", reloaded.GetValue(PropertyKeys.Title));
+        Assert.Null(reloaded.GetValue(PropertyKeys.LastModifiedBy));
+    }
+
+    [Fact]
     public void Writes_unicode_values_by_switching_the_code_page()
     {
         using var dir = new TempDir();

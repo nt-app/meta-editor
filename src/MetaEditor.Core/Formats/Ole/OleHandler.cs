@@ -238,6 +238,9 @@ internal sealed class OleHandler : IFormatHandler
             WriteStream(root, DocSummaryStreamName, set.Serialize());
         }
 
+        if (WordBinary.IsRelevant(changes))
+            WordBinary.Update(root, changes);
+
         root.Flush();
     }
 
