@@ -1,0 +1,28 @@
+* text=auto
+
+*.cs text eol=crlf
+*.xaml text eol=crlf
+*.csproj text eol=crlf
+*.props text eol=crlf
+*.sln text eol=crlf
+*.md text
+*.json text
+*.yml text eol=lf
+*.py text eol=lf
+*.ps1 text eol=crlf
+
+# Binary documents and assets must never be touched by line-ending conversion.
+*.pdf binary
+*.doc binary
+*.docx binary
+*.xls binary
+*.xlsx binary
+*.ppt binary
+*.pptx binary
+*.odt binary
+*.ods binary
+*.odp binary
+*.rtf binary
+*.png binary
+*.ico binary
+*.jpg binary
