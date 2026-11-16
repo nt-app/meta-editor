@@ -9,7 +9,7 @@ internal sealed class PdfHandler : IFormatHandler
     private static readonly (string Key, string InfoKey, PropertyType Type, string Group)[] Map =
     [
         (PropertyKeys.Title, "Title", PropertyType.Text, PropertyGroups.Description),
-        (PropertyKeys.Subject, "Subject", PropertyType.MultilineText, PropertyGroups.Description),
+        (PropertyKeys.Subject, "Subject", PropertyType.Text, PropertyGroups.Description),
         (PropertyKeys.Keywords, "Keywords", PropertyType.Text, PropertyGroups.Description),
         (PropertyKeys.Author, "Author", PropertyType.Text, PropertyGroups.People),
         (PropertyKeys.Created, "CreationDate", PropertyType.DateTime, PropertyGroups.Dates),

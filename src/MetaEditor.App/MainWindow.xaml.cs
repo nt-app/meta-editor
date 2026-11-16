@@ -146,7 +146,7 @@ public sealed partial class MainWindow : Window
     private void UpdateCount() =>
         CountText.Text = ViewModel.Documents.Count == 0 ? string.Empty : ViewModel.Documents.Count.ToString(System.Globalization.CultureInfo.CurrentCulture);
 
-    private async void AddFiles_Click(object sender, RoutedEventArgs e)
+    private async void AddFiles_Click(object sender, RoutedEventArgs e) => await GuardAsync(async () =>
     {
         var picker = new FileOpenPicker { ViewMode = PickerViewMode.List };
         picker.FileTypeFilter.Add("*");
@@ -154,9 +154,9 @@ public sealed partial class MainWindow : Window
         var files = await picker.PickMultipleFilesAsync();
         if (files is { Count: > 0 })
             await ViewModel.AddPathsAsync(files.Select(f => f.Path));
-    }
+    });
 
-    private async void AddFolder_Click(object sender, RoutedEventArgs e)
+    private async void AddFolder_Click(object sender, RoutedEventArgs e) => await GuardAsync(async () =>
     {
         var picker = new FolderPicker();
         picker.FileTypeFilter.Add("*");
@@ -164,6 +164,20 @@ public sealed partial class MainWindow : Window
         var folder = await picker.PickSingleFolderAsync();
         if (folder is not null)
             await ViewModel.AddPathsAsync([folder.Path]);
+    });
+
+    /// <summary>Runs a UI action and reports failures instead of terminating the app.</summary>
+    private async Task GuardAsync(Func<Task> action)
+    {
+        try
+        {
+            await action();
+        }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            CrashLog.Write("UI action failed", e);
+            ShowToast(e.Message, InfoBarSeverity.Error);
+        }
     }
 
     private void SelectDocuments(IReadOnlyList<DocumentItem> items)
@@ -252,17 +266,20 @@ public sealed partial class MainWindow : Window
         DropOverlay.Visibility = Visibility.Collapsed;
         if (!e.DataView.Contains(StandardDataFormats.StorageItems)) return;
         var deferral = e.GetDeferral();
-        IReadOnlyList<IStorageItem> items;
-        try
+        await GuardAsync(async () =>
         {
-            items = await e.DataView.GetStorageItemsAsync();
-        }
-        finally
-        {
-            deferral.Complete();
-        }
+            IReadOnlyList<IStorageItem> items;
+            try
+            {
+                items = await e.DataView.GetStorageItemsAsync();
+            }
+            finally
+            {
+                deferral.Complete();
+            }
 
-        await ViewModel.AddPathsAsync(items.Select(i => i.Path).Where(p => !string.IsNullOrEmpty(p)));
+            await ViewModel.AddPathsAsync(items.Select(i => i.Path).Where(p => !string.IsNullOrEmpty(p)));
+        });
     }
 
     // ---- Notifications ----------------------------------------------------------------------------------
