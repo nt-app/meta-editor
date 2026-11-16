@@ -89,11 +89,11 @@ public class OoxmlTests
         Assert.True(string.IsNullOrEmpty(doc.PackageProperties.Creator));
         Assert.Equal("Борис", doc.PackageProperties.LastModifiedBy);
         Assert.Equal(new DateTime(2024, 1, 2, 0, 4, 5, DateTimeKind.Utc), doc.PackageProperties.Created?.ToUniversalTime());
-        Assert.Equal("Contoso", doc.ExtendedFilePropertiesPart!.Properties.Company!.Text);
-        Assert.Equal("Carol", doc.ExtendedFilePropertiesPart.Properties.Manager!.Text);
-        Assert.Null(doc.ExtendedFilePropertiesPart.Properties.TotalTime);
+        Assert.Equal("Contoso", doc.ExtendedFilePropertiesPart!.Properties!.Company!.Text);
+        Assert.Equal("Carol", doc.ExtendedFilePropertiesPart!.Properties!.Manager!.Text);
+        Assert.Null(doc.ExtendedFilePropertiesPart!.Properties!.TotalTime);
 
-        var custom = doc.CustomFilePropertiesPart!.Properties.Elements<CustomDocumentProperty>().ToList();
+        var custom = doc.CustomFilePropertiesPart!.Properties!.Elements<CustomDocumentProperty>().ToList();
         Assert.Equal(5, custom.Count);
         Assert.Equal("ООО «Ромашка»", custom.Single(p => p.Name == "Клиент").VTLPWSTR!.Text);
         Assert.Equal("1234.5", custom.Single(p => p.Name == "Budget").VTDouble!.Text);
@@ -125,8 +125,8 @@ public class OoxmlTests
         using (var doc = SpreadsheetDocument.Open(path, false))
         {
             Assert.Equal("Budget", doc.PackageProperties.Title);
-            Assert.Equal("ACME", doc.ExtendedFilePropertiesPart!.Properties.Company!.Text);
-            Assert.Equal("Apollo", doc.CustomFilePropertiesPart!.Properties.Elements<CustomDocumentProperty>().Single().VTLPWSTR!.Text);
+            Assert.Equal("ACME", doc.ExtendedFilePropertiesPart!.Properties!.Company!.Text);
+            Assert.Equal("Apollo", doc.CustomFilePropertiesPart!.Properties!.Elements<CustomDocumentProperty>().Single().VTLPWSTR!.Text);
         }
 
         Edit.Save(meta, new MetadataChanges { CustomProperties = [] });

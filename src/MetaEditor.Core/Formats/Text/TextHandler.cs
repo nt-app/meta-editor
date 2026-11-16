@@ -31,7 +31,8 @@ internal sealed class TextHandler : IFormatHandler
 
         if (probe.Length <= FullScanLimit)
         {
-            long crlf = 0, lf = 0, cr = 0, lines = probe.Length > 0 ? 1 : 0;
+            long crlf = 0, lf = 0, cr = 0, lines = 0;
+            var last = -1;
             using var fs = new FileStream(probe.Path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             var buffer = new byte[64 * 1024];
             var previousCr = false;
@@ -67,10 +68,15 @@ internal sealed class TextHandler : IFormatHandler
                         previousCr = true;
                     }
                     else previousCr = false;
+
+                    last = c;
                 }
 
                 skip = 0;
             }
+
+            // A final line without a trailing line break still counts as a line.
+            if (last >= 0 && last is not ('\n' or '\r')) lines++;
 
             var endings = new List<string>();
             if (crlf > 0) endings.Add("CRLF");

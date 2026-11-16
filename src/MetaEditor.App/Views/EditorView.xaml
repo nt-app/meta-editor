@@ -1,0 +1,568 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="MetaEditor.App.Views.EditorView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:MetaEditor.App.Controls"
+    xmlns:l="using:MetaEditor.App.Services"
+    xmlns:vm="using:MetaEditor.App.ViewModels">
+
+    <UserControl.Resources>
+        <!-- Shared row layout: modified mark | label | editor | revert -->
+        <DataTemplate x:Key="TextFieldTemplate" x:DataType="vm:FieldViewModel">
+            <Grid Padding="14,5,8,5" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="{StaticResource FieldLabelWidth}" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="32" />
+                </Grid.ColumnDefinitions>
+                <Rectangle Margin="-10,0,0,0" Style="{StaticResource ModifiedMarkStyle}" Visibility="{x:Bind IsModified, Mode=OneWay}" />
+                <TextBlock Style="{StaticResource FieldLabelStyle}" Text="{x:Bind Label}" />
+                <StackPanel Grid.Column="1">
+                    <TextBox
+                        AutomationProperties.Name="{x:Bind Label}"
+                        IsReadOnly="{x:Bind IsReadOnly}"
+                        PlaceholderText="{x:Bind Placeholder, Mode=OneWay}"
+                        Text="{x:Bind Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Style="{StaticResource FieldErrorStyle}" Text="{x:Bind ErrorText, Mode=OneWay}" Visibility="{x:Bind HasError, Mode=OneWay}" />
+                </StackPanel>
+                <Button
+                    Grid.Column="2"
+                    AutomationProperties.Name="{l:Str Key=RevertField}"
+                    Command="{x:Bind RevertCommand}"
+                    Style="{StaticResource IconButtonStyle}"
+                    ToolTipService.ToolTip="{l:Str Key=RevertField}"
+                    Visibility="{x:Bind IsModified, Mode=OneWay}">
+                    <FontIcon FontSize="14" Glyph="&#xE7A7;" />
+                </Button>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="MultilineFieldTemplate" x:DataType="vm:FieldViewModel">
+            <Grid Padding="14,5,8,5" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="{StaticResource FieldLabelWidth}" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="32" />
+                </Grid.ColumnDefinitions>
+                <Rectangle Margin="-10,8,0,0" VerticalAlignment="Top" Style="{StaticResource ModifiedMarkStyle}" Visibility="{x:Bind IsModified, Mode=OneWay}" />
+                <TextBlock Margin="0,6,0,0" VerticalAlignment="Top" Style="{StaticResource FieldLabelStyle}" Text="{x:Bind Label}" />
+                <TextBox
+                    Grid.Column="1"
+                    MinHeight="64"
+                    MaxHeight="180"
+                    AcceptsReturn="True"
+                    AutomationProperties.Name="{x:Bind Label}"
+                    IsReadOnly="{x:Bind IsReadOnly}"
+                    PlaceholderText="{x:Bind Placeholder, Mode=OneWay}"
+                    ScrollViewer.VerticalScrollBarVisibility="Auto"
+                    Text="{x:Bind Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    TextWrapping="Wrap" />
+                <Button
+                    Grid.Column="2"
+                    VerticalAlignment="Top"
+                    AutomationProperties.Name="{l:Str Key=RevertField}"
+                    Command="{x:Bind RevertCommand}"
+                    Style="{StaticResource IconButtonStyle}"
+                    ToolTipService.ToolTip="{l:Str Key=RevertField}"
+                    Visibility="{x:Bind IsModified, Mode=OneWay}">
+                    <FontIcon FontSize="14" Glyph="&#xE7A7;" />
+                </Button>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="DateFieldTemplate" x:DataType="vm:FieldViewModel">
+            <Grid Padding="14,5,8,5" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="{StaticResource FieldLabelWidth}" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="32" />
+                </Grid.ColumnDefinitions>
+                <Rectangle Margin="-10,0,0,0" Style="{StaticResource ModifiedMarkStyle}" Visibility="{x:Bind IsModified, Mode=OneWay}" />
+                <TextBlock Style="{StaticResource FieldLabelStyle}" Text="{x:Bind Label}" />
+                <StackPanel Grid.Column="1">
+                    <Grid ColumnSpacing="4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" MaxWidth="260" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox
+                            AutomationProperties.Name="{x:Bind Label}"
+                            IsReadOnly="{x:Bind IsReadOnly}"
+                            PlaceholderText="{x:Bind Placeholder, Mode=OneWay}"
+                            Text="{x:Bind Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <Button
+                            Grid.Column="1"
+                            AutomationProperties.Name="{l:Str Key=PickDate}"
+                            IsEnabled="{x:Bind IsEditable}"
+                            Style="{StaticResource IconButtonStyle}"
+                            ToolTipService.ToolTip="{l:Str Key=PickDate}">
+                            <FontIcon FontSize="14" Glyph="&#xE787;" />
+                            <Button.Flyout>
+                                <Flyout Opening="DateFlyout_Opening" Placement="BottomEdgeAlignedLeft">
+                                    <StackPanel Spacing="8">
+                                        <CalendarView SelectedDatesChanged="Calendar_SelectedDatesChanged" SelectionMode="Single" />
+                                        <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
+                                            <Button Click="DateNow_Click" Content="{l:Str Key=Now}" />
+                                            <Button Click="DateClear_Click" Content="{l:Str Key=Clear}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
+                    </Grid>
+                    <TextBlock Style="{StaticResource FieldErrorStyle}" Text="{x:Bind ErrorText, Mode=OneWay}" Visibility="{x:Bind HasError, Mode=OneWay}" />
+                </StackPanel>
+                <Button
+                    Grid.Column="2"
+                    AutomationProperties.Name="{l:Str Key=RevertField}"
+                    Command="{x:Bind RevertCommand}"
+                    Style="{StaticResource IconButtonStyle}"
+                    ToolTipService.ToolTip="{l:Str Key=RevertField}"
+                    Visibility="{x:Bind IsModified, Mode=OneWay}">
+                    <FontIcon FontSize="14" Glyph="&#xE7A7;" />
+                </Button>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="IntegerFieldTemplate" x:DataType="vm:FieldViewModel">
+            <Grid Padding="14,5,8,5" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="{StaticResource FieldLabelWidth}" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="32" />
+                </Grid.ColumnDefinitions>
+                <Rectangle Margin="-10,0,0,0" Style="{StaticResource ModifiedMarkStyle}" Visibility="{x:Bind IsModified, Mode=OneWay}" />
+                <TextBlock Style="{StaticResource FieldLabelStyle}" Text="{x:Bind Label}" />
+                <StackPanel Grid.Column="1">
+                    <TextBox
+                        Width="140"
+                        HorizontalAlignment="Left"
+                        AutomationProperties.Name="{x:Bind Label}"
+                        InputScope="Number"
+                        IsReadOnly="{x:Bind IsReadOnly}"
+                        PlaceholderText="{x:Bind Placeholder, Mode=OneWay}"
+                        Text="{x:Bind Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Style="{StaticResource FieldErrorStyle}" Text="{x:Bind ErrorText, Mode=OneWay}" Visibility="{x:Bind HasError, Mode=OneWay}" />
+                </StackPanel>
+                <Button
+                    Grid.Column="2"
+                    AutomationProperties.Name="{l:Str Key=RevertField}"
+                    Command="{x:Bind RevertCommand}"
+                    Style="{StaticResource IconButtonStyle}"
+                    ToolTipService.ToolTip="{l:Str Key=RevertField}"
+                    Visibility="{x:Bind IsModified, Mode=OneWay}">
+                    <FontIcon FontSize="14" Glyph="&#xE7A7;" />
+                </Button>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="BooleanFieldTemplate" x:DataType="vm:FieldViewModel">
+            <Grid Padding="14,1,8,1" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="{StaticResource FieldLabelWidth}" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="32" />
+                </Grid.ColumnDefinitions>
+                <Rectangle Margin="-10,0,0,0" Style="{StaticResource ModifiedMarkStyle}" Visibility="{x:Bind IsModified, Mode=OneWay}" />
+                <TextBlock Style="{StaticResource FieldLabelStyle}" Text="{x:Bind Label}" />
+                <CheckBox
+                    Grid.Column="1"
+                    MinWidth="0"
+                    AutomationProperties.Name="{x:Bind Label}"
+                    IsChecked="{x:Bind IsChecked, Mode=TwoWay}"
+                    IsEnabled="{x:Bind IsEditable}"
+                    IsThreeState="{x:Bind IsMixed, Mode=OneWay}" />
+                <Button
+                    Grid.Column="2"
+                    AutomationProperties.Name="{l:Str Key=RevertField}"
+                    Command="{x:Bind RevertCommand}"
+                    Style="{StaticResource IconButtonStyle}"
+                    ToolTipService.ToolTip="{l:Str Key=RevertField}"
+                    Visibility="{x:Bind IsModified, Mode=OneWay}">
+                    <FontIcon FontSize="14" Glyph="&#xE7A7;" />
+                </Button>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="ZoneFieldTemplate" x:DataType="vm:FieldViewModel">
+            <Grid Padding="14,8,8,8" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="{StaticResource FieldLabelWidth}" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="32" />
+                </Grid.ColumnDefinitions>
+                <Rectangle Margin="-10,0,0,0" Style="{StaticResource ModifiedMarkStyle}" Visibility="{x:Bind IsModified, Mode=OneWay}" />
+                <TextBlock Style="{StaticResource FieldLabelStyle}" Text="{x:Bind Label}" ToolTipService.ToolTip="{l:Str Key=Zone.Hint}" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Bind ZoneTitle, Mode=OneWay}" />
+                    <TextBlock
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        IsTextSelectionEnabled="True"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="{x:Bind ZoneDetail, Mode=OneWay}"
+                        TextTrimming="CharacterEllipsis"
+                        ToolTipService.ToolTip="{x:Bind ZoneDetail, Mode=OneWay}" />
+                    <TextBlock
+                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="{l:Str Key=Zone.WillBeRemoved}"
+                        Visibility="{x:Bind ZoneRemoved, Mode=OneWay}" />
+                </StackPanel>
+                <Button
+                    Grid.Column="2"
+                    Command="{x:Bind RemoveCommand}"
+                    Content="{l:Str Key=Zone.Remove}"
+                    IsEnabled="{x:Bind CanRemove}"
+                    Visibility="{x:Bind l:Bind.Collapsed(ZoneRemoved), Mode=OneWay}" />
+                <Button
+                    Grid.Column="3"
+                    AutomationProperties.Name="{l:Str Key=RevertField}"
+                    Command="{x:Bind RevertCommand}"
+                    Style="{StaticResource IconButtonStyle}"
+                    ToolTipService.ToolTip="{l:Str Key=RevertField}"
+                    Visibility="{x:Bind IsModified, Mode=OneWay}">
+                    <FontIcon FontSize="14" Glyph="&#xE7A7;" />
+                </Button>
+            </Grid>
+        </DataTemplate>
+
+        <controls:FieldTemplateSelector
+            x:Key="FieldSelector"
+            Boolean="{StaticResource BooleanFieldTemplate}"
+            Date="{StaticResource DateFieldTemplate}"
+            Integer="{StaticResource IntegerFieldTemplate}"
+            Multiline="{StaticResource MultilineFieldTemplate}"
+            Text="{StaticResource TextFieldTemplate}"
+            Zone="{StaticResource ZoneFieldTemplate}" />
+
+        <DataTemplate x:Key="SectionTemplate" x:DataType="vm:SectionViewModel">
+            <StackPanel Spacing="8">
+                <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="{x:Bind Header}" />
+                <Border Style="{StaticResource CardStyle}">
+                    <ItemsControl IsTabStop="False" ItemTemplateSelector="{StaticResource FieldSelector}" ItemsSource="{x:Bind Fields}" />
+                </Border>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate x:Key="CustomRowTemplate" x:DataType="vm:CustomPropertyRow">
+            <Grid Padding="14,5,8,5" ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="{StaticResource FieldLabelWidth}" />
+                    <ColumnDefinition Width="128" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="32" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBox
+                        AutomationProperties.Name="{l:Str Key=Custom.Name}"
+                        PlaceholderText="{l:Str Key=Custom.Name}"
+                        Text="{x:Bind Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Style="{StaticResource FieldErrorStyle}" Text="{x:Bind NameError, Mode=OneWay}" Visibility="{x:Bind HasNameError, Mode=OneWay}" />
+                </StackPanel>
+                <ComboBox
+                    Grid.Column="1"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Top"
+                    AutomationProperties.Name="{l:Str Key=Fact.type}"
+                    IsEnabled="{x:Bind CanChangeType}"
+                    ItemsSource="{x:Bind TypeLabels}"
+                    SelectedIndex="{x:Bind TypeIndex, Mode=TwoWay}"
+                    Visibility="{x:Bind l:Bind.Collapsed(IsOther)}" />
+                <TextBlock
+                    Grid.Column="1"
+                    Margin="4,6,0,0"
+                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                    Text="{l:Str Key=Type.Other}"
+                    Visibility="{x:Bind IsOther}" />
+                <StackPanel Grid.Column="2">
+                    <TextBox
+                        AutomationProperties.Name="{l:Str Key=Custom.Value}"
+                        PlaceholderText="{x:Bind ValuePlaceholder, Mode=OneWay}"
+                        Text="{x:Bind ValueText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        Visibility="{x:Bind IsTextual, Mode=OneWay}" />
+                    <CheckBox
+                        Content="{l:Str Key=Yes}"
+                        IsChecked="{x:Bind BoolValue, Mode=TwoWay}"
+                        Visibility="{x:Bind IsBoolean, Mode=OneWay}" />
+                    <TextBlock
+                        Margin="0,6,0,0"
+                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                        Text="{l:Str Key=Custom.Unsupported}"
+                        TextWrapping="Wrap"
+                        Visibility="{x:Bind IsOther}" />
+                    <TextBlock Style="{StaticResource FieldErrorStyle}" Text="{x:Bind ValueError, Mode=OneWay}" Visibility="{x:Bind HasValueError, Mode=OneWay}" />
+                </StackPanel>
+                <Button
+                    Grid.Column="3"
+                    VerticalAlignment="Top"
+                    AutomationProperties.Name="{l:Str Key=Custom.Remove}"
+                    Command="{x:Bind DeleteCommand}"
+                    Style="{StaticResource IconButtonStyle}"
+                    ToolTipService.ToolTip="{l:Str Key=Custom.Remove}">
+                    <FontIcon FontSize="14" Glyph="&#xE74D;" />
+                </Button>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="FactTemplate" x:DataType="vm:FactItem">
+            <Grid Padding="14,4,8,4" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="{StaticResource FieldLabelWidth}" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Style="{StaticResource FieldLabelStyle}" Text="{x:Bind Label}" />
+                <TextBlock
+                    Grid.Column="1"
+                    IsTextSelectionEnabled="True"
+                    Text="{x:Bind Value}"
+                    TextWrapping="Wrap" />
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="NoticeTemplate" x:DataType="vm:NoticeItem">
+            <InfoBar
+                Margin="0,0,0,8"
+                IsClosable="False"
+                IsOpen="True"
+                Message="{x:Bind Message}"
+                Severity="{x:Bind Severity}">
+                <InfoBar.ActionButton>
+                    <Button
+                        Click="NoticeAction_Click"
+                        Content="{x:Bind ActionText}"
+                        Visibility="{x:Bind HasAction}" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid
+            Padding="32,22,20,18"
+            BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+            BorderThickness="0,0,0,1"
+            ColumnSpacing="14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <controls:FormatBadge
+                Margin="0,6,0,0"
+                VerticalAlignment="Top"
+                Family="{x:Bind ViewModel.Family, Mode=OneWay}"
+                Text="{x:Bind ViewModel.Badge, Mode=OneWay}" />
+            <StackPanel Grid.Column="1" Spacing="2">
+                <TextBlock
+                    IsTextSelectionEnabled="True"
+                    Style="{StaticResource SubtitleTextBlockStyle}"
+                    Text="{x:Bind ViewModel.Title, Mode=OneWay}"
+                    TextTrimming="CharacterEllipsis" />
+                <TextBlock
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Text="{x:Bind ViewModel.Subtitle, Mode=OneWay}"
+                    TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <StackPanel
+                Grid.Column="2"
+                VerticalAlignment="Center"
+                Orientation="Horizontal"
+                Spacing="8"
+                Visibility="{x:Bind ViewModel.IsReady, Mode=OneWay}">
+                <TextBlock
+                    Margin="0,0,6,0"
+                    VerticalAlignment="Center"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Text="{x:Bind ViewModel.ChangesText, Mode=OneWay}"
+                    Visibility="{x:Bind ViewModel.HasChanges, Mode=OneWay}" />
+                <Button Command="{x:Bind ViewModel.RevertCommand, Mode=OneWay}" Content="{l:Str Key=Revert}" Visibility="{x:Bind ViewModel.HasChanges, Mode=OneWay}" />
+                <Button
+                    AutomationProperties.Name="{l:Str Key=Save}"
+                    Command="{x:Bind ViewModel.SaveCommand, Mode=OneWay}"
+                    Style="{StaticResource AccentButtonStyle}">
+                    <Button.KeyboardAccelerators>
+                        <KeyboardAccelerator Key="S" Modifiers="Control" />
+                    </Button.KeyboardAccelerators>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon FontSize="14" Glyph="&#xE74E;" />
+                        <TextBlock Text="{l:Str Key=Save}" />
+                    </StackPanel>
+                </Button>
+                <Button
+                    AutomationProperties.Name="{l:Str Key=More}"
+                    Style="{StaticResource IconButtonStyle}"
+                    ToolTipService.ToolTip="{l:Str Key=More}">
+                    <FontIcon FontSize="16" Glyph="&#xE712;" />
+                    <Button.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                            <MenuFlyoutItem Command="{x:Bind ViewModel.RemovePersonalCommand, Mode=OneWay}" Text="{l:Str Key=RemovePersonal}">
+                                <MenuFlyoutItem.Icon>
+                                    <FontIcon Glyph="&#xE77B;" />
+                                </MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                            <MenuFlyoutItem Command="{x:Bind ViewModel.ClearAllCommand, Mode=OneWay}" Text="{l:Str Key=ClearAll}">
+                                <MenuFlyoutItem.Icon>
+                                    <FontIcon Glyph="&#xED62;" />
+                                </MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                            <MenuFlyoutSeparator />
+                            <MenuFlyoutItem Command="{x:Bind ViewModel.OpenFileCommand, Mode=OneWay}" Text="{l:Str Key=OpenFile}">
+                                <MenuFlyoutItem.Icon>
+                                    <FontIcon Glyph="&#xE8E5;" />
+                                </MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                            <MenuFlyoutItem Command="{x:Bind ViewModel.ShowInFolderCommand, Mode=OneWay}" Text="{l:Str Key=ShowInFolder}">
+                                <MenuFlyoutItem.Icon>
+                                    <FontIcon Glyph="&#xE838;" />
+                                </MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                            <MenuFlyoutItem Command="{x:Bind ViewModel.CopyPathCommand, Mode=OneWay}" Text="{l:Str Key=CopyPath}">
+                                <MenuFlyoutItem.Icon>
+                                    <FontIcon Glyph="&#xE8C8;" />
+                                </MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Loading -->
+        <StackPanel
+            Grid.Row="1"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Orientation="Horizontal"
+            Spacing="12"
+            Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}">
+            <ProgressRing Width="20" Height="20" IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
+            <TextBlock VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{l:Str Key=Loading}" />
+        </StackPanel>
+
+        <!-- Load error -->
+        <StackPanel
+            Grid.Row="1"
+            MaxWidth="480"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Spacing="8"
+            Visibility="{x:Bind ViewModel.HasLoadError, Mode=OneWay}">
+            <FontIcon HorizontalAlignment="Center" FontSize="28" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Glyph="&#xE783;" />
+            <TextBlock HorizontalAlignment="Center" Style="{StaticResource BodyStrongTextBlockStyle}" Text="{l:Str Key=LoadFailed}" />
+            <TextBlock
+                HorizontalAlignment="Center"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                IsTextSelectionEnabled="True"
+                Text="{x:Bind ViewModel.LoadError, Mode=OneWay}"
+                TextAlignment="Center"
+                TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!-- Properties -->
+        <ScrollViewer
+            x:Name="Scroller"
+            Grid.Row="1"
+            HorizontalScrollBarVisibility="Disabled"
+            Visibility="{x:Bind ViewModel.IsReady, Mode=OneWay}">
+            <StackPanel
+                MaxWidth="920"
+                Padding="32,20,32,48"
+                HorizontalAlignment="Stretch"
+                Spacing="24">
+                <ItemsControl
+                    IsTabStop="False"
+                    ItemTemplate="{StaticResource NoticeTemplate}"
+                    ItemsSource="{x:Bind ViewModel.Notices, Mode=OneWay}"
+                    Margin="0,0,0,-8"
+                    Visibility="{x:Bind ViewModel.HasNotices, Mode=OneWay}" />
+
+                <ItemsControl
+                    IsTabStop="False"
+                    ItemTemplate="{StaticResource SectionTemplate}"
+                    ItemsSource="{x:Bind ViewModel.Sections, Mode=OneWay}"
+                    Visibility="{x:Bind ViewModel.HasSections, Mode=OneWay}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="24" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+
+                <!-- Custom properties -->
+                <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.HasCustom, Mode=OneWay}">
+                    <Grid>
+                        <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="{l:Str Key=Section.custom}" />
+                        <HyperlinkButton
+                            Padding="6,2"
+                            HorizontalAlignment="Right"
+                            Command="{x:Bind ViewModel.Custom.RevertCommand, Mode=OneWay}"
+                            Content="{l:Str Key=Revert}"
+                            Visibility="{x:Bind ViewModel.Custom.IsModified, Mode=OneWay}" />
+                    </Grid>
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <ItemsControl IsTabStop="False" ItemTemplate="{StaticResource CustomRowTemplate}" ItemsSource="{x:Bind ViewModel.Custom.Rows, Mode=OneWay}" />
+                            <TextBlock
+                                Margin="14,8"
+                                Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                Text="{l:Str Key=Custom.Empty}"
+                                Visibility="{x:Bind ViewModel.Custom.IsEmpty, Mode=OneWay}" />
+                            <Grid Margin="8,2,8,2">
+                                <Button
+                                    Width="Auto"
+                                    Padding="8,0"
+                                    HorizontalAlignment="Left"
+                                    AutomationProperties.Name="{l:Str Key=Custom.Add}"
+                                    Command="{x:Bind ViewModel.Custom.AddCommand, Mode=OneWay}"
+                                    Style="{StaticResource IconButtonStyle}">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon FontSize="14" Glyph="&#xE710;" />
+                                        <TextBlock Text="{l:Str Key=Custom.Add}" />
+                                    </StackPanel>
+                                </Button>
+                                <TextBlock
+                                    Margin="0,0,8,0"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    Text="{l:Str Key=Custom.TextOnly}"
+                                    Visibility="{x:Bind ViewModel.Custom.TextOnly, Mode=OneWay}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.ShowCustomMultiNote, Mode=OneWay}">
+                    <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="{l:Str Key=Section.custom}" />
+                    <TextBlock Margin="2,0,0,0" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{l:Str Key=Custom.MultiNote}" />
+                </StackPanel>
+
+                <ContentControl
+                    HorizontalContentAlignment="Stretch"
+                    Content="{x:Bind ViewModel.FileSection, Mode=OneWay}"
+                    ContentTemplate="{StaticResource SectionTemplate}"
+                    IsTabStop="False"
+                    Visibility="{x:Bind ViewModel.HasFileSection, Mode=OneWay}" />
+
+                <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.HasFacts, Mode=OneWay}">
+                    <TextBlock Style="{StaticResource SectionHeaderStyle}" Text="{l:Str Key=Section.details}" />
+                    <Border Style="{StaticResource CardStyle}">
+                        <ItemsControl IsTabStop="False" ItemTemplate="{StaticResource FactTemplate}" ItemsSource="{x:Bind ViewModel.Facts, Mode=OneWay}" />
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
