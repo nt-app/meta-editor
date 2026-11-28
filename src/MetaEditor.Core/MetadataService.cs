@@ -83,6 +83,7 @@ public static class MetadataService
             SupportsCustomProperties = builder.SupportsCustomProperties && builder.CanWriteContent,
             CustomPropertyTypes = builder.CustomPropertyTypes,
             CustomProperties = builder.CustomProperties,
+            ReservedCustomNames = builder.ReservedCustomNames,
             Facts = builder.Facts,
             Notices = builder.Notices,
             CanWriteContent = builder.CanWriteContent && handler != Fallback,

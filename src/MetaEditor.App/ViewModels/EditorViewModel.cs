@@ -38,7 +38,7 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
         {
             BuildSections(ready);
             if (IsSingle) BuildSingle(ready[0]);
-            else Notices.Add(new NoticeItem(InfoBarSeverity.Informational, Loc.Get("BatchHint")));
+            else Notices.Add(new NoticeItem(InfoBarSeverity.Informational, Loc.Get("BatchHint"), Loc.Get("Bulk.Command"), main.RequestBulkEdit));
         }
 
         UpdateChanges();

@@ -19,6 +19,10 @@
         DragLeave="Root_DragLeave"
         DragOver="Root_DragOver"
         Drop="Root_Drop">
+        <Grid.KeyboardAccelerators>
+            <!-- On the window root: accelerators inside a closed flyout only start working after it opened once. -->
+            <KeyboardAccelerator Invoked="BulkEditAccelerator_Invoked" Key="B" Modifiers="Control" />
+        </Grid.KeyboardAccelerators>
         <Grid.Resources>
             <DataTemplate x:Key="FileItemTemplate" x:DataType="vm:DocumentItem">
                 <Grid Padding="0,7" ColumnSpacing="12" ToolTipService.ToolTip="{x:Bind Path}">
@@ -143,6 +147,16 @@
                                 <MenuFlyoutItem Click="AddFolder_Click" Text="{l:Str Key=AddFolder}">
                                     <MenuFlyoutItem.Icon>
                                         <FontIcon Glyph="&#xE838;" />
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutSeparator />
+                                <MenuFlyoutItem
+                                    Click="BulkEdit_Click"
+                                    IsEnabled="{x:Bind ViewModel.HasDocuments, Mode=OneWay}"
+                                    KeyboardAcceleratorTextOverride="Ctrl+B"
+                                    Text="{l:Str Key=Bulk.Command}">
+                                    <MenuFlyoutItem.Icon>
+                                        <FontIcon Glyph="&#xE762;" />
                                     </MenuFlyoutItem.Icon>
                                 </MenuFlyoutItem>
                                 <MenuFlyoutSeparator />

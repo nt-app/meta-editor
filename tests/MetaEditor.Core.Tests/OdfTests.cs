@@ -28,7 +28,7 @@ public class OdfTests
         </office:document-meta>
         """;
 
-    private static string CreateOdt(TempDir dir)
+    internal static string CreateOdt(TempDir dir)
     {
         var path = dir.File("doc.odt");
         using (var zip = ZipFile.Open(path, ZipArchiveMode.Create))

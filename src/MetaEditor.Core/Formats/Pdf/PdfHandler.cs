@@ -71,6 +71,7 @@ internal sealed class PdfHandler : IFormatHandler
 
         builder.SupportsCustomProperties = true;
         builder.CustomPropertyTypes = [CustomPropertyType.Text];
+        builder.ReservedCustomNames = StandardInfoKeys;
         if (info is not null)
         {
             foreach (var (key, value) in info.Entries)

@@ -85,6 +85,9 @@ public sealed class DocumentMetadata
         [CustomPropertyType.Text, CustomPropertyType.Number, CustomPropertyType.Date, CustomPropertyType.Boolean];
 
     public IReadOnlyList<CustomProperty> CustomProperties { get; init; } = [];
+
+    /// <summary>Names that cannot be used for custom properties because the format uses them for standard ones.</summary>
+    public IReadOnlySet<string> ReservedCustomNames { get; init; } = new HashSet<string>();
     public IReadOnlyList<DocumentFact> Facts { get; init; } = [];
     public IReadOnlyList<DocumentNotice> Notices { get; init; } = [];
 

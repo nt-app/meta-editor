@@ -3,9 +3,13 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MetaEditor.App.Services;
 using MetaEditor.Core;
+using MetaEditor.Core.Bulk;
 using Microsoft.UI.Xaml.Controls;
 
 namespace MetaEditor.App.ViewModels;
+
+/// <summary>Outcome of a bulk edit, by number of files.</summary>
+public sealed record BulkResult(int Changed, int Unchanged, int Skipped);
 
 public sealed partial class MainViewModel : ObservableObject
 {
@@ -46,7 +50,56 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Raised after new documents were added; the window selects them.</summary>
     public event Action<IReadOnlyList<DocumentItem>>? DocumentsAdded;
 
+    /// <summary>Raised when the bulk edit dialog should be shown.</summary>
+    public event Action? BulkEditRequested;
+
     public void Notify(string message, InfoBarSeverity severity) => Notification?.Invoke(message, severity);
+
+    public void RequestBulkEdit() => BulkEditRequested?.Invoke();
+
+    /// <summary>
+    /// Applies a bulk edit as unsaved changes. Every file gets its own value in the random modes.
+    /// Files that are loading, being saved, or cannot take the value are skipped; files that already have the
+    /// value are counted as unchanged.
+    /// </summary>
+    public BulkResult ApplyBulkEdit(IReadOnlyList<DocumentItem> documents, BulkEditRequest request)
+    {
+        var generator = new BulkValueGenerator(request);
+        int changed = 0, unchanged = 0, skipped = 0;
+        foreach (var doc in documents)
+        {
+            // A save in progress ends with Loaded(), which would discard edits made meanwhile.
+            var change = doc.State == DocumentState.Ready && !doc.IsSaving && doc.Metadata is { } metadata
+                ? BulkEdit.Plan(metadata, doc.CustomProperties, request, generator.Next())
+                : null;
+            if (change is null)
+            {
+                skipped++;
+                continue;
+            }
+
+            bool different;
+            if (change.CustomProperties is { } custom)
+            {
+                var before = doc.CustomProperties;
+                doc.SetCustomProperties(custom);
+                different = !before.SequenceEqual(doc.CustomProperties);
+            }
+            else
+            {
+                var before = doc.Value(change.Key!);
+                doc.SetValue(change.Key!, change.Value);
+                different = !DocumentItem.ValuesEqual(before, doc.Value(change.Key!));
+            }
+
+            if (different) changed++;
+            else unchanged++;
+        }
+
+        UpdateUnsaved();
+        RebuildEditor();
+        return new BulkResult(changed, unchanged, skipped);
+    }
 
     public IReadOnlyList<DocumentItem> Selection => _selection;
 

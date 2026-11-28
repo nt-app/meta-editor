@@ -84,6 +84,10 @@ public sealed partial class CustomPropertiesViewModel : ObservableObject
     internal CustomPropertyType TypeAt(int index) =>
         index >= 0 && index < TypeOptions.Count ? TypeOptions[index].Type : CustomPropertyType.Text;
 
+    /// <summary>The format stores this name as a standard property, so it would not be saved as a custom one.</summary>
+    internal bool IsReserved(CustomPropertyRow row) =>
+        _doc.Metadata?.ReservedCustomNames.Contains(row.Name.Trim()) == true;
+
     internal bool IsDuplicate(CustomPropertyRow row) =>
         Rows.Any(r => r != row && string.Equals(r.Name.Trim(), row.Name.Trim(), StringComparison.OrdinalIgnoreCase));
 
@@ -206,6 +210,7 @@ public sealed partial class CustomPropertyRow : ObservableObject
     {
         NameError = string.IsNullOrWhiteSpace(Name) ? Loc.Get("Custom.EmptyName")
             : _owner.IsDuplicate(this) ? Loc.Get("Custom.DuplicateName")
+            : _owner.IsReserved(this) ? Loc.Get("Custom.Reserved")
             : null;
         ValueError = IsTextual && ConvertValue() is null ? Loc.Get("Custom.BadValue") : null;
     }

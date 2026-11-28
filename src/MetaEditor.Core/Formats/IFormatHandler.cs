@@ -24,6 +24,7 @@ internal sealed class MetadataBuilder(FormatInfo format)
     public bool SupportsCustomProperties { get; set; }
     public IReadOnlyList<CustomPropertyType> CustomPropertyTypes { get; set; } = DocumentMetadata.AllCustomTypes;
     public List<CustomProperty> CustomProperties { get; } = [];
+    public IReadOnlySet<string> ReservedCustomNames { get; set; } = new HashSet<string>();
     public List<DocumentFact> Facts { get; } = [];
     public List<DocumentNotice> Notices { get; } = [];
     public bool CanWriteContent { get; set; } = true;

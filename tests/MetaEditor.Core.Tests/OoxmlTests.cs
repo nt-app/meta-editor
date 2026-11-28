@@ -11,7 +11,7 @@ namespace MetaEditor.Core.Tests;
 
 public class OoxmlTests
 {
-    private static string CreateDocx(TempDir dir)
+    internal static string CreateDocx(TempDir dir)
     {
         var path = dir.File("report.docx");
         using (var doc = WordprocessingDocument.Create(path, DocumentFormat.OpenXml.WordprocessingDocumentType.Document))

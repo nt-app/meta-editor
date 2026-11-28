@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentDialog
+    x:Class="MetaEditor.App.Views.BulkEditDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:l="using:MetaEditor.App.Services"
+    Title="{l:Str Key=Bulk.Title}"
+    CloseButtonText="{l:Str Key=Cancel}"
+    DefaultButton="Primary"
+    PrimaryButtonClick="Dialog_PrimaryButtonClick"
+    PrimaryButtonText="{l:Str Key=Bulk.Apply}"
+    Style="{StaticResource DefaultContentDialogStyle}">
+
+    <ScrollViewer MaxHeight="600" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Width="460" Spacing="16">
+            <TextBlock
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Text="{l:Str Key=Bulk.Intro}"
+                TextWrapping="Wrap" />
+
+            <RadioButtons
+                x:Name="ScopeBox"
+                Header="{l:Str Key=Bulk.Files}"
+                SelectionChanged="ScopeBox_SelectionChanged" />
+
+            <ComboBox
+                x:Name="PropertyBox"
+                HorizontalAlignment="Stretch"
+                Header="{l:Str Key=Bulk.Property}"
+                SelectionChanged="PropertyBox_SelectionChanged" />
+
+            <Grid x:Name="CustomPanel" ColumnSpacing="12" Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="150" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="CustomNameBox" Header="{l:Str Key=Bulk.CustomName}" />
+                <ComboBox
+                    x:Name="CustomTypeBox"
+                    Grid.Column="1"
+                    HorizontalAlignment="Stretch"
+                    Header="{l:Str Key=Fact.type}"
+                    SelectionChanged="CustomTypeBox_SelectionChanged" />
+            </Grid>
+
+            <StackPanel>
+                <TextBlock Margin="0,0,0,4" Text="{l:Str Key=Bulk.Mode}" />
+                <RadioButton
+                    x:Name="ModeSet"
+                    Checked="Mode_Checked"
+                    Content="{l:Str Key=Bulk.Mode.Set}"
+                    GroupName="BulkMode" />
+                <RadioButton
+                    x:Name="ModeRandomDate"
+                    Checked="Mode_Checked"
+                    Content="{l:Str Key=Bulk.Mode.RandomDate}"
+                    GroupName="BulkMode" />
+                <RadioButton
+                    x:Name="ModeRandomNumber"
+                    Checked="Mode_Checked"
+                    Content="{l:Str Key=Bulk.Mode.RandomNumber}"
+                    GroupName="BulkMode" />
+                <RadioButton
+                    x:Name="ModeClear"
+                    Checked="Mode_Checked"
+                    Content="{l:Str Key=Bulk.Mode.Clear}"
+                    GroupName="BulkMode" />
+            </StackPanel>
+
+            <TextBox x:Name="ValueBox" Header="{l:Str Key=Bulk.Value}" />
+
+            <CheckBox x:Name="BoolBox" Content="{l:Str Key=Yes}" />
+
+            <Grid x:Name="DateRangePanel" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="FromBox" Header="{l:Str Key=Bulk.From}" />
+                <TextBox x:Name="ToBox" Grid.Column="1" Header="{l:Str Key=Bulk.To}" />
+            </Grid>
+
+            <Grid x:Name="NumberRangePanel" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <!-- Plain text boxes: NumberBox commits its value only on focus loss or Enter. -->
+                <TextBox
+                    x:Name="MinBox"
+                    Header="{l:Str Key=Bulk.Min}"
+                    InputScope="Number"
+                    Text="1" />
+                <TextBox
+                    x:Name="MaxBox"
+                    Grid.Column="1"
+                    Header="{l:Str Key=Bulk.Max}"
+                    InputScope="Number"
+                    Text="100" />
+            </Grid>
+
+            <TextBlock
+                x:Name="HintText"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Style="{StaticResource CaptionTextBlockStyle}"
+                TextWrapping="Wrap" />
+
+            <InfoBar
+                x:Name="ErrorBar"
+                IsClosable="False"
+                IsOpen="False"
+                Severity="Error" />
+        </StackPanel>
+    </ScrollViewer>
+</ContentDialog>

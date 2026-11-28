@@ -14,6 +14,9 @@ attributes — in PDF, Word, Excel, PowerPoint, OpenDocument, RTF and plain-text
 - **Custom properties** of type text, number, date or yes/no.
 - **Several files at once.** Select files in the list and change a field for all of them. Fields whose
   values differ show “Multiple values” and stay untouched unless you type something.
+- **Bulk edit** (`Ctrl+B`): set one property in all or the selected files — the same value for every file, a
+  random date and time from a range, or a random whole number from a range (each file gets its own value).
+  Works for standard and custom properties, and can remove a property everywhere.
 - **Remove personal information** (author, last saved by, manager, company, template path) in one step, or
   clear all properties.
 - **File properties for any file:** created, modified and last-opened times, read-only and hidden

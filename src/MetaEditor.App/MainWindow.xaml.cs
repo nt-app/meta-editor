@@ -39,6 +39,7 @@ public sealed partial class MainWindow : Window
 
         ViewModel.Notification += ShowToast;
         ViewModel.DocumentsAdded += SelectDocuments;
+        ViewModel.BulkEditRequested += () => _ = ShowBulkEditAsync();
         ViewModel.Documents.CollectionChanged += (_, _) => UpdateCount();
         _toastTimer.Tick += (_, _) => HideToast();
         AppWindow.Closing += AppWindow_Closing;
@@ -206,6 +207,42 @@ public sealed partial class MainWindow : Window
     }
 
     private async void RemoveSelected_Click(object sender, RoutedEventArgs e) => await RemoveSelectedAsync();
+
+    private async void BulkEdit_Click(object sender, RoutedEventArgs e) => await ShowBulkEditAsync();
+
+    private async void BulkEditAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        await ShowBulkEditAsync();
+    }
+
+    /// <summary>Only one ContentDialog can be open at a time; ShowAsync throws otherwise.</summary>
+    private bool IsDialogOpen() =>
+        Root.XamlRoot is { } root &&
+        Microsoft.UI.Xaml.Media.VisualTreeHelper.GetOpenPopupsForXamlRoot(root).Any(p => p.Child is ContentDialog);
+
+    private async Task ShowBulkEditAsync()
+    {
+        if (ViewModel.Documents.Count == 0 || IsDialogOpen()) return;
+        await GuardAsync(async () =>
+        {
+            var dialog = new BulkEditDialog(ViewModel.Documents.ToList(), FileList.SelectedItems.OfType<DocumentItem>().ToList())
+            {
+                XamlRoot = Root.XamlRoot,
+                RequestedTheme = Root.ActualTheme,
+            };
+            if (await dialog.ShowAsync() != ContentDialogResult.Primary || dialog.Request is not { } request) return;
+
+            var result = ViewModel.ApplyBulkEdit(dialog.Targets, request);
+            var skipped = result.Skipped > 0 ? " " + Loc.Plural("Bulk.Skipped", result.Skipped) : string.Empty;
+            if (result.Changed > 0)
+                ShowToast(Loc.Plural("Bulk.Done", result.Changed) + skipped + " " + Loc.Get("Bulk.Review"), InfoBarSeverity.Success);
+            else if (result.Unchanged > 0)
+                ShowToast(Loc.Get("Bulk.NoChange") + skipped, InfoBarSeverity.Informational);
+            else
+                ShowToast(Loc.Get("Bulk.Nothing"), InfoBarSeverity.Warning);
+        });
+    }
 
     private async void ClearList_Click(object sender, RoutedEventArgs e)
     {
