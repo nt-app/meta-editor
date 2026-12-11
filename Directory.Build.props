@@ -7,6 +7,7 @@
     <Authors>ntappw</Authors>
     <Product>Meta Editor</Product>
     <Copyright>© 2026 ntappw</Copyright>
+    <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
     <SatelliteResourceLanguages>en;ru</SatelliteResourceLanguages>
   </PropertyGroup>
 </Project>

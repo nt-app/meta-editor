@@ -95,3 +95,12 @@ dotnet publish src/MetaEditor.App -c Release -r win-x64 -o publish
 Приложение работает офлайн и никуда ничего не отправляет. Настройки хранятся в
 `%LOCALAPPDATA%\MetaEditor\settings.json`, непредвиденные ошибки записываются в
 `%LOCALAPPDATA%\MetaEditor\errors.log`.
+
+## Лицензия
+
+Copyright © 2026 ntappw
+
+Meta Editor распространяется по лицензии [GNU General Public License версии 3](LICENSE) (`GPL-3.0-only`).
+При распространении модифицированной версии её нужно лицензировать на тех же условиях.
+При распространении исполняемых файлов нужно предоставить получателям доступ к соответствующему
+исходному коду в порядке, предусмотренном GPLv3.
